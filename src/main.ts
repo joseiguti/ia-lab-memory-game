@@ -54,10 +54,10 @@ function render(state: GameState): void {
           .map(
             (card) => `
               <button
-                class="card ${card.revealed || card.matched ? 'card--revealed' : ''}"
+                class="card ${card.revealed ? 'card--revealed' : ''}"
                 type="button"
                 data-card-id="${card.id}"
-                aria-label="${card.revealed || card.matched ? `Carta ${card.value}` : 'Carta oculta'}"
+                aria-label="${card.revealed ? `Carta ${card.value}` : 'Carta oculta'}"
                 ${state.lockBoard || card.matched ? 'disabled' : ''}
               >
                 <span class="card__face card__face--front">${card.value}</span>

@@ -94,9 +94,7 @@ export function resolveTurn(state: GameState): GameState {
     };
   }
 
-  const cards = state.cards.map((item) =>
-    item.id === firstId || item.id === secondId ? { ...item, revealed: false } : item
-  );
+  const cards = state.cards.map((item) => ({ ...item, revealed: false }));
 
   return {
     ...state,
