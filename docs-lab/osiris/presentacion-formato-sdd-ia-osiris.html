@@ -1,0 +1,1354 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>How To - SDD + IA para Osiris</title>
+    <style>
+        :root {
+            --bg: #f6f1e7;
+            --surface: rgba(255, 255, 255, 0.82);
+            --surface-strong: rgba(255, 255, 255, 0.94);
+            --ink: #13222d;
+            --muted: #5a6872;
+            --accent: #0d6b73;
+            --accent-soft: #d7edef;
+            --warm: #c86a32;
+            --line: rgba(19, 34, 45, 0.1);
+            --shadow: 0 24px 50px rgba(19, 34, 45, 0.1);
+            --radius: 28px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            scroll-snap-type: y mandatory;
+        }
+
+        body {
+            margin: 0;
+            color: var(--ink);
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+            background:
+                radial-gradient(circle at top left, rgba(13, 107, 115, 0.14), transparent 26%),
+                radial-gradient(circle at top right, rgba(200, 106, 50, 0.12), transparent 20%),
+                linear-gradient(180deg, #f8f4ed 0%, #ece4d7 100%);
+        }
+
+        code {
+            padding: 2px 6px;
+            border-radius: 8px;
+            background: rgba(19, 34, 45, 0.06);
+            font-family: "Cascadia Code", "Consolas", monospace;
+            font-size: 0.95em;
+        }
+
+        .rail {
+            position: fixed;
+            top: 18px;
+            right: 18px;
+            z-index: 20;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            width: min(260px, calc(100vw - 36px));
+            padding: 14px;
+            border: 1px solid var(--line);
+            border-radius: 22px;
+            background: rgba(248, 245, 239, 0.88);
+            backdrop-filter: blur(14px);
+            box-shadow: var(--shadow);
+        }
+
+        .rail__title {
+            margin: 0;
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            color: var(--muted);
+        }
+
+        .rail a {
+            text-decoration: none;
+            color: var(--muted);
+            padding: 8px 10px;
+            border-radius: 14px;
+            font-size: 0.95rem;
+        }
+
+        .rail a:hover {
+            background: rgba(19, 34, 45, 0.06);
+            color: var(--ink);
+        }
+
+        .slide {
+            min-height: 100vh;
+            scroll-snap-align: start;
+            display: flex;
+            align-items: center;
+            padding: 40px 24px;
+        }
+
+        .slide__inner {
+            width: min(1120px, calc(100vw - 48px));
+            margin: 0 auto;
+            padding: 36px;
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            background: var(--surface);
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(10px);
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 18px;
+            padding: 8px 12px;
+            border-radius: 999px;
+            background: var(--accent-soft);
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            font-size: 0.78rem;
+        }
+
+        h1, h2 {
+            margin: 0 0 16px;
+            line-height: 0.95;
+        }
+
+        h1 {
+            font-size: clamp(3rem, 5vw, 5.6rem);
+            max-width: 14ch;
+        }
+
+        h2 {
+            font-size: clamp(2rem, 3vw, 3.2rem);
+            max-width: 16ch;
+        }
+
+        p.lead {
+            margin: 0;
+            max-width: 48rem;
+            font-size: 1.14rem;
+            color: var(--muted);
+        }
+
+        .columns {
+            display: grid;
+            grid-template-columns: 1.1fr 0.9fr;
+            gap: 22px;
+            align-items: start;
+        }
+
+        .stack {
+            display: grid;
+            gap: 16px;
+        }
+
+        .box {
+            padding: 18px 20px;
+            border: 1px solid var(--line);
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.55);
+        }
+
+        .box h3 {
+            margin: 0 0 8px;
+            font-size: 1rem;
+        }
+
+        .box p, .box li {
+            color: var(--muted);
+        }
+
+        .box p {
+            margin: 0;
+        }
+
+        ul, ol {
+            margin: 0;
+            padding-left: 20px;
+        }
+
+        li + li {
+            margin-top: 8px;
+        }
+
+        .steps {
+            display: grid;
+            gap: 14px;
+            margin-top: 12px;
+        }
+
+        .step {
+            display: grid;
+            grid-template-columns: 58px 1fr;
+            gap: 16px;
+            padding: 18px;
+            border: 1px solid var(--line);
+            border-radius: 22px;
+            background: rgba(255, 255, 255, 0.62);
+        }
+
+        .step__num {
+            display: grid;
+            place-items: center;
+            width: 44px;
+            height: 44px;
+            border-radius: 14px;
+            background: var(--accent);
+            color: white;
+            font-weight: 700;
+        }
+
+        .step h3 {
+            margin: 2px 0 6px;
+            font-size: 1rem;
+        }
+
+        .step p {
+            margin: 0;
+            color: var(--muted);
+        }
+
+        .pill-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 18px;
+        }
+
+        .pill {
+            padding: 10px 14px;
+            border-radius: 999px;
+            border: 1px solid var(--line);
+            background: rgba(255, 255, 255, 0.72);
+            color: var(--ink);
+            font-size: 0.93rem;
+        }
+
+        .hero-card {
+            padding: 24px;
+            border-radius: 24px;
+            background: linear-gradient(135deg, #13222d 0%, #244954 100%);
+            color: #f8f4ed;
+        }
+
+        .hero-card p,
+        .hero-card li {
+            color: rgba(248, 244, 237, 0.84);
+        }
+
+        .mini-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+            margin-top: 16px;
+        }
+
+        .mini-card {
+            padding: 16px;
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            background: rgba(255, 255, 255, 0.58);
+        }
+
+        .mini-card strong {
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        .mini-card span {
+            color: var(--muted);
+        }
+
+        .quote {
+            margin-top: 18px;
+            padding: 20px 22px;
+            border-left: 5px solid var(--warm);
+            border-radius: 18px;
+            background: rgba(200, 106, 50, 0.08);
+            color: var(--ink);
+            font-size: 1.05rem;
+        }
+
+        .slide--compact .slide__inner {
+            padding: 28px;
+        }
+
+        .slide--compact h1 {
+            font-size: clamp(2.4rem, 4.2vw, 4.4rem);
+            max-width: 16ch;
+            margin-bottom: 12px;
+        }
+
+        .slide--compact p.lead {
+            font-size: 1rem;
+            max-width: 52rem;
+        }
+
+        .slide--compact .box {
+            padding: 14px 16px;
+        }
+
+        .slide--compact .mini-grid {
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .slide--compact .mini-card {
+            padding: 14px;
+        }
+
+        .slide--compact .quote {
+            margin-top: 14px;
+            padding: 16px 18px;
+            font-size: 0.98rem;
+        }
+
+        .slide--dense .slide__inner {
+            padding: 26px;
+        }
+
+        .slide--dense h2 {
+            font-size: clamp(1.9rem, 2.8vw, 2.8rem);
+            max-width: none;
+            margin-bottom: 12px;
+        }
+
+        .slide--dense .box,
+        .slide--dense .mini-card {
+            padding: 14px 16px;
+        }
+
+        .slide--dense .mini-grid {
+            gap: 12px;
+            margin-top: 14px;
+        }
+
+        .slide--dense p,
+        .slide--dense li,
+        .slide--dense .mini-card span {
+            font-size: 0.95rem;
+        }
+
+        .slide--dense li + li {
+            margin-top: 5px;
+        }
+
+        .slide--dense .quote {
+            margin-top: 14px;
+            padding: 16px 18px;
+            font-size: 0.98rem;
+        }
+
+        .dense-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+            margin-top: 14px;
+        }
+
+        .slide--dense .lead {
+            max-width: none;
+            font-size: 1rem;
+            margin-bottom: 14px;
+        }
+
+        .slide--dense .footer {
+            margin-top: 14px;
+        }
+
+        .flow-slide .slide__inner {
+            padding: 28px;
+        }
+
+        .actor-strip {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 16px 0 18px;
+        }
+
+        .actor-chip {
+            padding: 10px 14px;
+            border-radius: 999px;
+            border: 1px solid var(--line);
+            background: rgba(255, 255, 255, 0.74);
+            font-size: 0.92rem;
+            color: var(--ink);
+        }
+
+        .actor-chip strong {
+            color: var(--accent);
+        }
+
+        .flow-grid {
+            display: grid;
+            grid-template-columns: repeat(7, minmax(0, 1fr));
+            gap: 10px;
+            margin-top: 14px;
+        }
+
+        .flow-card {
+            position: relative;
+            min-height: 182px;
+            padding: 16px 14px 14px;
+            border: 1px solid var(--line);
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.68);
+        }
+
+        .flow-card:not(:last-child)::after {
+            content: ">";
+            position: absolute;
+            top: 50%;
+            right: -9px;
+            transform: translateY(-50%);
+            width: 18px;
+            height: 18px;
+            display: grid;
+            place-items: center;
+            border-radius: 999px;
+            background: var(--accent);
+            color: white;
+            font-size: 0.74rem;
+            font-weight: 700;
+            box-shadow: 0 8px 16px rgba(13, 107, 115, 0.22);
+        }
+
+        .flow-num {
+            display: inline-grid;
+            place-items: center;
+            width: 28px;
+            height: 28px;
+            margin-bottom: 10px;
+            border-radius: 10px;
+            background: var(--accent);
+            color: white;
+            font-size: 0.88rem;
+            font-weight: 700;
+        }
+
+        .flow-card h3 {
+            margin: 0 0 8px;
+            font-size: 0.98rem;
+            line-height: 1.05;
+        }
+
+        .flow-role {
+            display: inline-block;
+            margin-bottom: 8px;
+            padding: 5px 8px;
+            border-radius: 999px;
+            background: rgba(13, 107, 115, 0.12);
+            color: var(--accent);
+            font-size: 0.76rem;
+            font-weight: 700;
+            letter-spacing: 0.01em;
+        }
+
+        .flow-card p {
+            margin: 0 0 8px;
+            color: var(--muted);
+            font-size: 0.86rem;
+            line-height: 1.28;
+        }
+
+        .flow-output {
+            color: var(--ink);
+            font-size: 0.8rem;
+        }
+
+        .flow-output strong {
+            color: var(--warm);
+        }
+
+        .flow-legend {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 14px;
+            margin-top: 16px;
+        }
+
+        .flow-legend .mini-card {
+            padding: 14px 16px;
+        }
+
+        .footer {
+            margin-top: 20px;
+            color: var(--muted);
+            font-size: 0.94rem;
+        }
+
+        @media (max-width: 1080px) {
+            .rail {
+                position: static;
+                width: min(1120px, calc(100vw - 48px));
+                margin: 18px auto 0;
+            }
+
+            .slide {
+                min-height: auto;
+                padding-top: 20px;
+            }
+        }
+
+        @media (max-width: 860px) {
+            .columns,
+            .mini-grid,
+            .dense-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .flow-grid,
+            .flow-legend {
+                grid-template-columns: 1fr;
+            }
+
+            .flow-card::after {
+                display: none;
+            }
+
+            .slide__inner {
+                padding: 26px;
+            }
+
+            h1 {
+                max-width: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="rail">
+        <p class="rail__title">Slides</p>
+        <a href="#slide-1">1. Hoy vs nuevo enfoque</a>
+        <a href="#slide-2">2. Problema</a>
+        <a href="#slide-3">3. Artefactos</a>
+        <a href="#slide-flow">4. Flujo y actores</a>
+        <a href="#slide-4">5. How to feature</a>
+        <a href="#slide-5">6. Plantillas</a>
+        <a href="#slide-6">7. Spec maestra</a>
+        <a href="#slide-7">8. Feature Osiris</a>
+        <a href="#slide-8">9. Fix Osiris</a>
+        <a href="#slide-9">10. Ejemplo campa&ntilde;as</a>
+        <a href="#slide-10">11. Que contiene la spec</a>
+        <a href="#slide-11">12. Como trabaja la IA</a>
+        <a href="#slide-12">13. Si toca REST</a>
+        <a href="#slide-13">14. Conclusiones</a>
+    </nav>
+
+    <section class="slide slide--compact" id="slide-1">
+        <div class="slide__inner">
+            <span class="eyebrow">SDD + IA para Osiris</span>
+            <div class="columns">
+                <div>
+                    <h1>Como trabajamos hoy con IA y que cambia con una especificacion previa</h1>
+                    <p class="lead">
+                        Hoy solemos explicarle a la IA el cambio directamente en el momento. Eso funciona, pero depende del prompt y del contexto que recordemos dar. Con especificacion previa, la IA trabaja sobre una definicion revisada del cambio, no sobre una instruccion improvisada.
+                    </p>
+                    <div class="pill-row">
+                        <span class="pill">Menos improvisacion</span>
+                        <span class="pill">Mas trazabilidad</span>
+                        <span class="pill">IA con mejor contexto</span>
+                        <span class="pill">Validacion mas clara</span>
+                    </div>
+                </div>
+                <div class="stack">
+                    <div class="box">
+                        <h3>Como trabajamos hoy</h3>
+                        <ul>
+                            <li>Le describimos a la IA el cambio directamente.</li>
+                            <li>El contexto depende de lo que la persona recuerde incluir.</li>
+                            <li>La validacion suele definirse despues.</li>
+                        </ul>
+                    </div>
+                    <div class="box">
+                        <h3>Como trabajariamos con especificacion</h3>
+                        <ul>
+                            <li>Primero se define el cambio en un formato claro.</li>
+                            <li>Luego la IA usa esa spec como entrada de trabajo.</li>
+                            <li>La salida se valida contra criterios y evidencia esperada.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="mini-grid" style="margin-top: 20px;">
+                <div class="mini-card">
+                    <strong>Ventajas</strong>
+                    <span>Menos ambiguedad, menos retrabajo, mejor trazabilidad y mejor uso de IA.</span>
+                </div>
+                <div class="mini-card">
+                    <strong>Desventajas o costo</strong>
+                    <span>Requiere mas claridad al inicio y cuidar que el formato no se vuelva burocratico.</span>
+                </div>
+            </div>
+            <div class="quote">
+                La mejora no es "usar IA". La mejora es darle a la IA una entrada mejor definida que la que hoy suele recibir.
+            </div>
+        </div>
+    </section>
+
+    <section class="slide" id="slide-2">
+        <div class="slide__inner">
+            <span class="eyebrow">Problema actual</span>
+            <h2>Por que este formato vale la pena</h2>
+            <div class="mini-grid">
+                <div class="mini-card">
+                    <strong>Tickets ambiguos</strong>
+                    <span>No siempre queda claro que cambia y que no cambia.</span>
+                </div>
+                <div class="mini-card">
+                    <strong>Conocimiento tribal</strong>
+                    <span>Mucho contexto vive en la cabeza del equipo y no en un artefacto.</span>
+                </div>
+                <div class="mini-card">
+                    <strong>Riesgo de regresion</strong>
+                    <span>En un monolito legacy, un cambio pequeno puede romper otro flujo.</span>
+                </div>
+                <div class="mini-card">
+                    <strong>IA sin contexto</strong>
+                    <span>Si la entrada es vaga, la salida de la IA tambien tiende a serlo.</span>
+                </div>
+            </div>
+            <div class="quote">
+                Si el cambio no esta claro para una persona, tampoco estara claro para un agente.
+            </div>
+        </div>
+    </section>
+
+    <section class="slide" id="slide-3">
+        <div class="slide__inner">
+            <span class="eyebrow">Artefactos</span>
+            <h2>Que piezas participan</h2>
+            <div class="steps">
+                <div class="step">
+                    <div class="step__num">A</div>
+                    <div>
+                        <h3>Wrike</h3>
+                        <p>Es la fuente oficial del requerimiento, responsables, estado y aprobaciones.</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step__num">B</div>
+                    <div>
+                        <h3>Requerimiento claro</h3>
+                        <p>Explica objetivo, contexto, cambio, alcance, no alcance, criterios de aceptacion y validacion.</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step__num">C</div>
+                    <div>
+                        <h3>AGENTS.md</h3>
+                        <p>Le dice a la IA como debe comportarse dentro del repo y que reglas respetar.</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step__num">D</div>
+                    <div>
+                        <h3>Codigo + evidencia</h3>
+                        <p>Implementacion, pruebas, capturas y validacion tecnica/funcional del cambio.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="slide flow-slide" id="slide-flow">
+        <div class="slide__inner">
+            <span class="eyebrow">Gobernanza del proceso</span>
+            <h2>Flujo del proceso y actores que intervienen</h2>
+            <div class="actor-strip">
+                <span class="actor-chip"><strong>Negocio:</strong> necesidad y valor</span>
+                <span class="actor-chip"><strong>Analista/PO:</strong> spec en Wrike</span>
+                <span class="actor-chip"><strong>Desarrollo:</strong> impacto y revision</span>
+                <span class="actor-chip"><strong>IA/Codex:</strong> plan e implementacion</span>
+                <span class="actor-chip"><strong>QA:</strong> validacion y regresion</span>
+                <span class="actor-chip"><strong>Lider/Owner:</strong> cierre y prioridad</span>
+            </div>
+            <div class="flow-grid">
+                <div class="flow-card">
+                    <span class="flow-num">1</span>
+                    <h3>Necesidad</h3>
+                    <span class="flow-role">Negocio</span>
+                    <p>Se define el problema y el resultado esperado.</p>
+                    <div class="flow-output"><strong>Salida:</strong> objetivo inicial</div>
+                </div>
+                <div class="flow-card">
+                    <span class="flow-num">2</span>
+                    <h3>Spec</h3>
+                    <span class="flow-role">Analista / PO</span>
+                    <p>La necesidad se baja a un formato claro en Wrike.</p>
+                    <div class="flow-output"><strong>Salida:</strong> ticket + criterios + no funcionales</div>
+                </div>
+                <div class="flow-card">
+                    <span class="flow-num">3</span>
+                    <h3>Impacto tecnico</h3>
+                    <span class="flow-role">Desarrollo</span>
+                    <p>Se revisan capas, riesgo, dependencias y no alcance.</p>
+                    <div class="flow-output"><strong>Salida:</strong> impacto + riesgo + guardrails tecnicos</div>
+                </div>
+                <div class="flow-card">
+                    <span class="flow-num">4</span>
+                    <h3>Plan e implementacion</h3>
+                    <span class="flow-role">IA + Desarrollo</span>
+                    <p>La IA trabaja con la spec, el repo y las reglas del proyecto.</p>
+                    <div class="flow-output"><strong>Salida:</strong> codigo + pruebas</div>
+                </div>
+                <div class="flow-card">
+                    <span class="flow-num">5</span>
+                    <h3>Code review</h3>
+                    <span class="flow-role">Desarrollo</span>
+                    <p>Se revisa calidad, impacto, seguridad y coherencia con la spec.</p>
+                    <div class="flow-output"><strong>Salida:</strong> ajustes o aprobacion</div>
+                </div>
+                <div class="flow-card">
+                    <span class="flow-num">6</span>
+                    <h3>Validacion</h3>
+                    <span class="flow-role">QA + Desarrollo</span>
+                    <p>Se valida contra criterios, regresion y evidencia funcional.</p>
+                    <div class="flow-output"><strong>Salida:</strong> evidencia de cierre</div>
+                </div>
+                <div class="flow-card">
+                    <span class="flow-num">7</span>
+                    <h3>Cierre</h3>
+                    <span class="flow-role">Lider / Owner</span>
+                    <p>Se aprueba la salida y se registran aprendizajes del cambio.</p>
+                    <div class="flow-output"><strong>Salida:</strong> decision final</div>
+                </div>
+            </div>
+            <div class="flow-legend">
+                <div class="mini-card">
+                    <strong>Donde entra code review</strong>
+                    <span>Despues de implementar y antes de validar con QA. Es el punto para corregir desalineaciones con la spec, problemas de calidad y riesgos tecnicos.</span>
+                </div>
+                <div class="mini-card">
+                    <strong>Artefactos del flujo</strong>
+                    <span><code>Wrike</code>, <code>AGENTS.md</code>, no funcionales, codigo, MR, pruebas, evidencia y aprendizajes.</span>
+                </div>
+                <div class="mini-card">
+                    <strong>Donde meter los no funcionales</strong>
+                    <span>Globales en <code>AGENTS.md</code> o estandares. Especificos del cambio en la spec. Verificados en code review, QA y definicion de terminado.</span>
+                </div>
+            </div>
+            <div class="quote">La presentacion sirve para explicarlo. El documento de proceso sirve para operarlo.</div>
+            <div class="footer"><code>docs-lab/osiris/proceso-sdd-ia-osiris.md</code></div>
+        </div>
+    </section>
+
+    <section class="slide" id="slide-4">
+        <div class="slide__inner">
+            <span class="eyebrow">How to</span>
+            <h2>Si quiero crear una nueva funcionalidad, como opera</h2>
+            <div class="steps">
+                <div class="step">
+                    <div class="step__num">1</div>
+                    <div>
+                        <h3>Defino la necesidad</h3>
+                        <p>Que problema quiero resolver y para quien.</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step__num">2</div>
+                    <div>
+                        <h3>La bajo al formato</h3>
+                        <p>Completo objetivo, contexto actual, cambio solicitado, capas afectadas, alcance, no alcance y criterios de aceptacion.</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step__num">3</div>
+                    <div>
+                        <h3>Desarrollo revisa impacto</h3>
+                        <p>Identifica modulos, archivos probables, riesgo de regresion y validacion esperada.</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step__num">4</div>
+                    <div>
+                        <h3>La IA trabaja con esa entrada</h3>
+                        <p>No recibe una frase suelta; recibe un requerimiento claro y el contexto del repo.</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step__num">5</div>
+                    <div>
+                        <h3>Se valida contra la spec</h3>
+                        <p>La entrega no se cierra solo porque compila. Se cierra cuando cumple la definicion del requerimiento.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="slide" id="slide-5">
+        <div class="slide__inner">
+            <span class="eyebrow">Plantillas</span>
+            <h2>Que plantillas usariamos</h2>
+            <div class="columns">
+                <div class="box">
+                    <h3>1. Spec maestra</h3>
+                    <p>Se usa cuando el cambio afecta mas de un proyecto o cuando se necesita una vista funcional end-to-end.</p>
+                    <ul>
+                        <li>vive oficialmente en Wrike,</li>
+                        <li>define objetivo completo,</li>
+                        <li>incluye alcance, no alcance, criterios y contrato funcional.</li>
+                    </ul>
+                    <p class="footer"><code>docs-lab/osiris/plantillas/plantilla-spec-maestra.md</code></p>
+                </div>
+                <div class="stack">
+                    <div class="box">
+                        <h3>2. Feature Osiris</h3>
+                        <p>Se usa para una nueva funcionalidad o ajuste evolutivo dentro de un repo.</p>
+                        <ul>
+                            <li>sistema afectado,</li>
+                            <li>capas afectadas,</li>
+                            <li>riesgo, validacion y evidencia.</li>
+                        </ul>
+                        <p class="footer"><code>docs-lab/osiris/plantillas/plantilla-feature-osiris.md</code></p>
+                    </div>
+                    <div class="box">
+                        <h3>3. Fix Osiris</h3>
+                        <p>Se usa para bugs o correcciones donde importa mucho la reproduccion y el analisis de impacto.</p>
+                        <ul>
+                            <li>pasos para reproducir,</li>
+                            <li>resultado actual y esperado,</li>
+                            <li>escenarios relacionados y regresion.</li>
+                        </ul>
+                        <p class="footer"><code>docs-lab/osiris/plantillas/plantilla-fix-osiris.md</code></p>
+                    </div>
+                </div>
+            </div>
+            <div class="quote">
+                Regla simple: si el cambio toca varios sistemas, empieza con spec maestra. Si toca un solo repo, usa feature o fix segun el tipo de cambio.
+            </div>
+        </div>
+    </section>
+
+    <section class="slide slide--dense" id="slide-6">
+        <div class="slide__inner">
+            <span class="eyebrow">Plantilla 1</span>
+            <h2>Spec maestra: campos requeridos y uso esperado</h2>
+            <p class="lead">
+                Esta plantilla se usa cuando un cambio toca mas de un proyecto, mas de un equipo o un contrato de integracion que debe quedar alineado antes de construir.
+            </p>
+            <div class="dense-grid">
+                <div class="mini-card">
+                    <strong>Cuando usarla</strong>
+                    <ul>
+                        <li>cambios `osiris + rest-osiris`,</li>
+                        <li>ajustes con dependencias entre equipos,</li>
+                        <li>cambios con orden de despliegue,</li>
+                        <li>cambios con contrato funcional compartido.</li>
+                    </ul>
+                </div>
+                <div class="mini-card">
+                    <strong>Que debe salir de aqui</strong>
+                    <ul>
+                        <li>una vision end-to-end del cambio,</li>
+                        <li>un alcance unico para todos,</li>
+                        <li>un orden sugerido de implementacion,</li>
+                        <li>y criterios de aceptacion comunes.</li>
+                    </ul>
+                </div>
+                <div class="mini-card">
+                    <strong>Identificacion y contexto</strong>
+                    <ul>
+                        <li><code>ID o referencia</code></li>
+                        <li><code>Nombre corto</code></li>
+                        <li><code>Objetivo de negocio</code></li>
+                        <li><code>Contexto actual</code></li>
+                    </ul>
+                </div>
+                <div class="mini-card">
+                    <strong>Definicion funcional</strong>
+                    <ul>
+                        <li><code>Proyectos afectados</code></li>
+                        <li><code>Flujo funcional objetivo</code></li>
+                        <li><code>Alcance</code></li>
+                        <li><code>No alcance</code></li>
+                    </ul>
+                </div>
+                <div class="mini-card">
+                    <strong>Integracion y reglas</strong>
+                    <ul>
+                        <li><code>Criterios de aceptacion end-to-end</code></li>
+                        <li><code>Reglas de negocio compartidas</code></li>
+                        <li><code>Requerimientos no funcionales compartidos</code></li>
+                        <li><code>Contrato de integracion</code></li>
+                        <li><code>Dependencias</code></li>
+                    </ul>
+                </div>
+                <div class="mini-card">
+                    <strong>Entrega y cierre</strong>
+                    <ul>
+                        <li><code>Orden sugerido de implementacion</code></li>
+                        <li><code>Validacion esperada</code></li>
+                        <li><code>Evidencia esperada</code></li>
+                        <li><code>Riesgo de regresion</code></li>
+                        <li><code>Consideraciones de despliegue</code></li>
+                        <li><code>Referencias a specs por proyecto</code></li>
+                        <li><code>Resultado de la iteracion</code></li>
+                        <li><code>Aprendizajes para IA</code></li>
+                    </ul>
+                </div>
+                <div class="mini-card">
+                    <strong>Que revisa el equipo</strong>
+                    <ul>
+                        <li>si todos entendieron el mismo flujo objetivo,</li>
+                        <li>si el contrato entre repos esta claro,</li>
+                        <li>si el no alcance evita sobre-implementar,</li>
+                        <li>y si el despliegue tiene orden y rollback.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="quote">
+                Sin spec maestra, cada repo puede terminar implementando una interpretacion distinta del mismo requerimiento.
+            </div>
+            <div class="footer"><code>docs-lab/osiris/plantillas/plantilla-spec-maestra.md</code></div>
+        </div>
+    </section>
+
+    <section class="slide slide--dense" id="slide-7">
+        <div class="slide__inner">
+            <span class="eyebrow">Plantilla 2</span>
+            <h2>Feature Osiris: campos requeridos y uso esperado</h2>
+            <p class="lead">
+                Es la plantilla base para nuevas funcionalidades o cambios evolutivos dentro de un repo. Sirve para que la IA no implemente de mas y para que QA valide contra algo concreto.
+            </p>
+            <div class="dense-grid">
+                <div class="mini-card">
+                    <strong>Cuando usarla</strong>
+                    <ul>
+                        <li>nuevos filtros, columnas o acciones,</li>
+                        <li>ajustes de formularios o vistas,</li>
+                        <li>cambios de reglas de negocio,</li>
+                        <li>evolutivos sin bug previo.</li>
+                    </ul>
+                </div>
+                <div class="mini-card">
+                    <strong>Que debe salir de aqui</strong>
+                    <ul>
+                        <li>un cambio acotado,</li>
+                        <li>las capas afectadas,</li>
+                        <li>riesgos y regresiones probables,</li>
+                        <li>y la evidencia esperada de cierre.</li>
+                    </ul>
+                </div>
+                <div class="mini-card">
+                    <strong>Base del requerimiento</strong>
+                    <ul>
+                        <li><code>Sistema afectado</code></li>
+                        <li><code>Nombre corto</code></li>
+                        <li><code>Objetivo</code></li>
+                        <li><code>Contexto actual</code></li>
+                        <li><code>Cambio solicitado</code></li>
+                    </ul>
+                </div>
+                <div class="mini-card">
+                    <strong>Impacto funcional y tecnico</strong>
+                    <ul>
+                        <li><code>Capa o capas afectadas</code></li>
+                        <li><code>Alcance</code></li>
+                        <li><code>No alcance</code></li>
+                        <li><code>Permisos o perfiles impactados</code></li>
+                        <li><code>Contrato de integracion</code></li>
+                        <li><code>Impacto en datos</code></li>
+                    </ul>
+                </div>
+                <div class="mini-card">
+                    <strong>Validacion</strong>
+                    <ul>
+                        <li><code>Criterios de aceptacion</code></li>
+                        <li><code>Reglas de negocio</code></li>
+                        <li><code>Requerimientos no funcionales</code></li>
+                        <li><code>Impacto tecnico esperado</code></li>
+                        <li><code>Riesgo de regresion</code></li>
+                        <li><code>Validacion tecnica esperada</code></li>
+                        <li><code>Evidencia esperada</code></li>
+                    </ul>
+                </div>
+                <div class="mini-card">
+                    <strong>Cierre</strong>
+                    <ul>
+                        <li><code>Consideraciones de despliegue</code></li>
+                        <li><code>Definicion de terminado</code></li>
+                        <li><code>Resultado de la iteracion</code></li>
+                        <li><code>Aprendizajes para IA</code></li>
+                    </ul>
+                </div>
+                <div class="mini-card">
+                    <strong>Que revisa el equipo</strong>
+                    <ul>
+                        <li>si el cambio solicitado realmente esta delimitado,</li>
+                        <li>si permisos y datos fueron contemplados,</li>
+                        <li>si los criterios son verificables,</li>
+                        <li>y si la evidencia pedida es suficiente.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="quote">
+                Esta plantilla convierte una idea funcional en una instruccion implementable y auditable dentro del monolito.
+            </div>
+            <div class="footer"><code>docs-lab/osiris/plantillas/plantilla-feature-osiris.md</code></div>
+        </div>
+    </section>
+
+    <section class="slide slide--dense" id="slide-8">
+        <div class="slide__inner">
+            <span class="eyebrow">Plantilla 3</span>
+            <h2>Fix Osiris: campos requeridos y uso esperado</h2>
+            <p class="lead">
+                Un fix no deberia empezar por la solucion. Deberia empezar por una reproduccion clara, un resultado esperado claro y una lista explicita de escenarios cercanos que no se deben romper.
+            </p>
+            <div class="dense-grid">
+                <div class="mini-card">
+                    <strong>Cuando usarla</strong>
+                    <ul>
+                        <li>bugs funcionales,</li>
+                        <li>regresiones,</li>
+                        <li>errores de integracion,</li>
+                        <li>casos borde o inconsistencias de datos.</li>
+                    </ul>
+                </div>
+                <div class="mini-card">
+                    <strong>Que debe salir de aqui</strong>
+                    <ul>
+                        <li>un bug reproducible,</li>
+                        <li>una hipotesis de origen,</li>
+                        <li>un mapa de impacto,</li>
+                        <li>y evidencia del antes y despues.</li>
+                    </ul>
+                </div>
+                <div class="mini-card">
+                    <strong>Base del bug</strong>
+                    <ul>
+                        <li><code>Sistema afectado</code></li>
+                        <li><code>Nombre corto</code></li>
+                        <li><code>Problema actual</code></li>
+                        <li><code>Contexto</code></li>
+                        <li><code>Capas afectadas</code></li>
+                        <li><code>Datos de prueba o precondiciones</code></li>
+                    </ul>
+                </div>
+                <div class="mini-card">
+                    <strong>Reproduccion</strong>
+                    <ul>
+                        <li><code>Pasos para reproducir</code></li>
+                        <li><code>Resultado actual</code></li>
+                        <li><code>Resultado esperado</code></li>
+                        <li><code>Alcance</code></li>
+                        <li><code>No alcance</code></li>
+                    </ul>
+                </div>
+                <div class="mini-card">
+                    <strong>Analisis de impacto</strong>
+                    <ul>
+                        <li><code>Origen probable</code></li>
+                        <li><code>Requerimientos no funcionales</code></li>
+                        <li><code>Criterios de aceptacion</code></li>
+                        <li><code>Escenarios relacionados a validar</code></li>
+                        <li><code>Impacto en integracion</code></li>
+                        <li><code>Analisis de impacto esperado</code></li>
+                        <li><code>Riesgo de regresion</code></li>
+                    </ul>
+                </div>
+                <div class="mini-card">
+                    <strong>Validacion y cierre</strong>
+                    <ul>
+                        <li><code>Validacion tecnica esperada</code></li>
+                        <li><code>Evidencia esperada</code></li>
+                        <li><code>Consideraciones de despliegue</code></li>
+                        <li><code>Definicion de terminado</code></li>
+                        <li><code>Resultado de la iteracion</code></li>
+                        <li><code>Aprendizajes para IA</code></li>
+                    </ul>
+                </div>
+                <div class="mini-card">
+                    <strong>Que revisa el equipo</strong>
+                    <ul>
+                        <li>si cualquiera puede reproducir el bug,</li>
+                        <li>si el resultado esperado no es ambiguo,</li>
+                        <li>si se validaron escenarios cercanos,</li>
+                        <li>y si la solucion no solo tapa el sintoma.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="quote">
+                Un fix sin reproduccion clara sigue siendo una hipotesis, no un requerimiento bien definido.
+            </div>
+            <div class="footer"><code>docs-lab/osiris/plantillas/plantilla-fix-osiris.md</code></div>
+        </div>
+    </section>
+
+    <section class="slide slide--dense" id="slide-9">
+        <div class="slide__inner">
+            <span class="eyebrow">Ejemplo real</span>
+            <h2>Ejemplo real en Osiris: Campa&ntilde;as</h2>
+            <p class="lead">
+                Este ejemplo muestra como se veria una spec real para una feature pequena pero sensible en un modulo legacy: agregar visibilidad de vigencia en el listado administrativo de campa&ntilde;as.
+            </p>
+            <div class="dense-grid">
+                <div class="mini-card">
+                    <strong>Contexto del caso</strong>
+                    <ul>
+                        <li>el modulo ya maneja rangos de fechas,</li>
+                        <li>el listado existe hoy,</li>
+                        <li>pero no muestra si una campa&ntilde;a esta vigente en este momento.</li>
+                    </ul>
+                </div>
+                <div class="mini-card">
+                    <strong>Objetivo</strong>
+                    <ul>
+                        <li>permitir que el equipo comercial y operativo identifique rapido,</li>
+                        <li>sin entrar al detalle,</li>
+                        <li>que campa&ntilde;as estan vigentes hoy.</li>
+                    </ul>
+                </div>
+                <div class="mini-card">
+                    <strong>Cambio solicitado</strong>
+                    <ul>
+                        <li>Agregar columna <code>Vigencia actual</code> en el listado administrativo.</li>
+                        <li>Agregar filtro <code>Vigencia</code>.</li>
+                        <li>Mostrar etiqueta visual <code>Vigente</code> o <code>No vigente</code>.</li>
+                    </ul>
+                </div>
+                <div class="mini-card">
+                    <strong>Alcance</strong>
+                    <ul>
+                        <li>columna visible en la grilla,</li>
+                        <li>filtro con <code>Todas</code>, <code>Vigentes</code> y <code>No vigentes</code>,</li>
+                        <li>y conservar el comportamiento actual de los demas filtros.</li>
+                    </ul>
+                </div>
+                <div class="mini-card">
+                    <strong>No alcance</strong>
+                    <ul>
+                        <li>no cambia creacion o edicion de campa&ntilde;as,</li>
+                        <li>no agrega campos en base de datos,</li>
+                        <li>no toca <code>rest-osiris</code>,</li>
+                        <li>no cambia reportes o exportaciones.</li>
+                    </ul>
+                </div>
+                <div class="mini-card">
+                    <strong>Capas y archivos probables</strong>
+                    <ul>
+                        <li>capas: <code>view</code>, <code>model</code>, <code>grid</code>,</li>
+                        <li><code>protected/views/campanias/admin.php</code>,</li>
+                        <li><code>protected/views/campanias/_search.php</code>,</li>
+                        <li><code>protected/views/campanias/grid.php</code>,</li>
+                        <li><code>protected/models/TblCampanas.php</code>.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="quote">
+                Lo importante del ejemplo no es solo el cambio pedido. Es que tambien deja explicito que no debe tocarse en esta iteracion.
+            </div>
+            <div class="footer">
+                Archivo de referencia:
+                <code>docs-lab/osiris/ejemplo-requerimiento-osiris-campanias-vigencia.md</code>
+            </div>
+        </div>
+    </section>
+
+    <section class="slide slide--dense" id="slide-10">
+        <div class="slide__inner">
+            <span class="eyebrow">Ejemplo real</span>
+            <h2>Que contiene la spec de campa&ntilde;as</h2>
+            <p class="lead">
+                La spec no se queda en "agrega un filtro". Tambien fija reglas, criterios, riesgo, forma de validacion y evidencia esperada para cerrar el cambio.
+            </p>
+            <div class="dense-grid">
+                <div class="mini-card">
+                    <strong>Reglas de negocio</strong>
+                    <ul>
+                        <li>solo es <code>Vigente</code> si la campa&ntilde;a esta activa,</li>
+                        <li>debe existir rango activo de vigencia de producto,</li>
+                        <li>si no hay rango aplicable, es <code>No vigente</code>,</li>
+                        <li>la hora actual tambien cuenta.</li>
+                    </ul>
+                </div>
+                <div class="mini-card">
+                    <strong>Criterios de aceptacion</strong>
+                    <ul>
+                        <li>la columna existe,</li>
+                        <li>la clasificacion vigente/no vigente es correcta,</li>
+                        <li>el filtro lista bien ambos grupos,</li>
+                        <li>y no rompe los filtros existentes.</li>
+                    </ul>
+                </div>
+                <div class="mini-card">
+                    <strong>Riesgo y no funcionales</strong>
+                    <ul>
+                        <li><code>Medio</code>,</li>
+                        <li>puede afectar joins y condiciones de fechas,</li>
+                        <li>puede degradar rendimiento,</li>
+                        <li>debe reutilizar logica existente,</li>
+                        <li>y no debe romper permisos ni filtros actuales.</li>
+                    </ul>
+                </div>
+                <div class="mini-card">
+                    <strong>Validacion tecnica esperada</strong>
+                    <ul>
+                        <li>probar campañas vigentes y no vigentes,</li>
+                        <li>combinar vigencia con otros filtros,</li>
+                        <li>revisar la consulta si hay resultados raros,</li>
+                        <li>confirmar que la grilla no se rompe visualmente.</li>
+                    </ul>
+                </div>
+                <div class="mini-card">
+                    <strong>Evidencia esperada</strong>
+                    <ul>
+                        <li>captura de la nueva columna,</li>
+                        <li>captura del filtro <code>Vigencia</code>,</li>
+                        <li>una campaña vigente,</li>
+                        <li>una no vigente,</li>
+                        <li>y una prueba combinada con otro filtro.</li>
+                    </ul>
+                </div>
+                <div class="mini-card">
+                    <strong>Definicion de terminado</strong>
+                    <ul>
+                        <li>la columna y el filtro funcionan,</li>
+                        <li>se cumplen los criterios,</li>
+                        <li>no se rompen filtros actuales,</li>
+                        <li>hay evidencia adjunta,</li>
+                        <li>y el cambio pasa revision tecnica.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="quote">
+                Con este nivel de detalle, desarrollo ya sabe donde mirar y QA ya sabe exactamente que debe validar.
+            </div>
+        </div>
+    </section>
+
+    <section class="slide" id="slide-11">
+        <div class="slide__inner">
+            <span class="eyebrow">Operacion de la IA</span>
+            <h2>Que hace la IA con ese requerimiento</h2>
+            <div class="columns">
+                <div class="stack">
+                    <div class="box">
+                        <h3>Lo que lee</h3>
+                        <ul>
+                            <li>el requerimiento,</li>
+                            <li><code>AGENTS.md</code>,</li>
+                            <li>la estructura del repo,</li>
+                            <li>el codigo existente,</li>
+                            <li>y las reglas del modulo afectado.</li>
+                        </ul>
+                    </div>
+                    <div class="box">
+                        <h3>Lo que propone</h3>
+                        <ul>
+                            <li>plan de implementacion,</li>
+                            <li>archivos probables,</li>
+                            <li>riesgos,</li>
+                            <li>y forma de validacion.</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="stack">
+                    <div class="box">
+                        <h3>Lo que evita</h3>
+                        <ul>
+                            <li>improvisar alcance,</li>
+                            <li>tocar partes no esperadas,</li>
+                            <li>ignorar criterios de aceptacion,</li>
+                            <li>y omitir evidencia de validacion.</li>
+                        </ul>
+                    </div>
+                    <div class="box">
+                        <h3>Resultado esperado</h3>
+                        <p>La IA deja de trabajar sobre una orden vaga y pasa a trabajar sobre una entrada auditada por el equipo.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="slide" id="slide-12">
+        <div class="slide__inner">
+            <span class="eyebrow">Caso cross-project</span>
+            <h2>Y si la funcionalidad toca Osiris + rest-osiris</h2>
+            <div class="steps">
+                <div class="step">
+                    <div class="step__num">1</div>
+                    <div>
+                        <h3>Spec maestra</h3>
+                        <p>Define el cambio completo end-to-end y vive oficialmente en Wrike.</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step__num">2</div>
+                    <div>
+                        <h3>Spec local en osiris</h3>
+                        <p>Describe que cambia en UI, controller, model, SQL o permisos dentro del monolito.</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step__num">3</div>
+                    <div>
+                        <h3>Spec local en rest-osiris</h3>
+                        <p>Describe endpoints, payloads, validaciones o contratos de integracion.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="quote">
+                La spec maestra define el cambio completo. Las specs locales definen el delta tecnico de cada repo.
+            </div>
+        </div>
+    </section>
+
+    <section class="slide" id="slide-13">
+        <div class="slide__inner">
+            <span class="eyebrow">Conclusiones</span>
+            <h2>Plan piloto para OnVacation, inspirado en como ya operan equipos grandes</h2>
+            <div class="mini-grid">
+                <div class="mini-card">
+                    <strong>Que hacen hoy equipos grandes</strong>
+                    <span>No dependen solo del prompt. Combinan especificacion, revision humana, CI/CD y control de calidad antes del merge.</span>
+                </div>
+                <div class="mini-card">
+                    <strong>Como usan la IA</strong>
+                    <span>La IA acelera investigacion, implementacion y review, pero la decision final sigue en manos del equipo.</span>
+                </div>
+                <div class="mini-card">
+                    <strong>No hacen big bang</strong>
+                    <span>Normalmente agregan guardrails, revisiones y automatizacion encima del flujo existente, no cambian todo de una vez.</span>
+                </div>
+                <div class="mini-card">
+                    <strong>Piloto para OnVacation</strong>
+                    <span>Empezar con 1 o 2 cambios reales de complejidad media en Osiris usando Wrike, spec, IA, code review y evidencia.</span>
+                </div>
+                <div class="mini-card">
+                    <strong>Como mediriamos</strong>
+                    <span>Claridad inicial, cantidad de aclaraciones, retrabajo, tiempo de entrega, defectos encontrados y regresiones.</span>
+                </div>
+                <div class="mini-card">
+                    <strong>Como creceria</strong>
+                    <span>Primero plantillas y checklist. Luego CI, review automatizado, no funcionales y reglas mas finas segun aprendizaje real.</span>
+                </div>
+            </div>
+            <div class="hero-card" style="margin-top: 18px;">
+                <h3>Mensaje para direccion</h3>
+                <p>
+                    La propuesta no es copiar a Google, GitHub o Cloudflare literalmente.
+                    La propuesta es tomar el patron que hoy ya usan muchos equipos grandes:
+                    mas especificacion, mas guardrails, mas revision y mejor uso de IA.
+                    En OnVacation eso puede empezar pequeno, personalizado al contexto actual,
+                    y crecer a la medida del equipo.
+                </p>
+            </div>
+            <div class="footer"><code>docs-lab/osiris/referencias-empresas-grandes-sdd-ia.md</code></div>
+        </div>
+    </section>
+</body>
+</html>
