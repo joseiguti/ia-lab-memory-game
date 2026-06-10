@@ -12,6 +12,7 @@ Mantener en el repositorio una version clara y reutilizable de como describimos:
 ## Estructura
 - `baseline-00-version-inicial.md`: estado base sobre el que comenzara el laboratorio
 - `plantillas/`: esquemas base para crear nuevas historias
+- `requerimientos/`: historias reales del laboratorio del juego
 - `osiris/`: adaptacion del modelo para un entorno monolitico PHP + REST
 
 ## Convencion sugerida
@@ -28,6 +29,37 @@ Mantener en el repositorio una version clara y reutilizable de como describimos:
 5. Completar la informacion antes de pedirle trabajo al agente
 6. Mantener alineado el contenido con la tarea real en Wrike
 7. Actualizar el archivo con evidencia, decisiones y aprendizajes
+
+## Flujo recomendado para la demo del juego
+1. Tomar `baseline-00-version-inicial.md` como fuente del estado actual
+2. Elegir `plantilla-feature.md` o `plantilla-fix.md`
+3. Crear el requerimiento real en `requerimientos/`
+4. Completar:
+   - objetivo,
+   - contexto actual,
+   - cambio solicitado o problema,
+   - alcance y no alcance,
+   - criterios de aceptacion,
+   - requerimientos no funcionales,
+   - validacion y evidencia esperada
+5. Pedirle al agente primero investigar y planear
+6. Pedirle luego implementar
+7. Cerrar la historia con pruebas, evidencia, code review y aprendizajes
+
+## Que cambio en las plantillas del juego
+- Ahora incluyen `ID o referencia` y `baseline de referencia`
+- Ahora piden `reglas base del juego relacionadas`
+- Ahora incluyen `componentes o archivos probablemente afectados`
+- Ahora incluyen `requerimientos no funcionales`
+- Ahora incluyen `validacion tecnica esperada`
+- Ahora incluyen `resultado de code review`
+
+## Regla practica para el laboratorio del juego
+Las plantillas del Memory Game deben ser mas simples que las de Osiris, pero no informales.
+La idea es que una historia nueva quede lo suficientemente clara para que:
+- una persona la entienda,
+- el agente pueda planearla,
+- y el equipo la revise con criterios concretos
 
 ## Regla del laboratorio
 La construccion de la version inicial del juego no hace parte del experimento metodologico.
